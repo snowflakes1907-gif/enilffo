@@ -94,7 +94,7 @@ dialog::backdrop{background:rgb(10 10 12/.72)}
 <section class="login" id="login" hidden>
   <form id="lform">
     <h1>Archive</h1>
-    <p id="lmsg">Members only. Enter your email and we'll send you a sign-in link.</p>
+    <p id="lmsg">Enter your email and we'll send you a sign-in link. New here? The same link creates your account.</p>
     <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required aria-label="Email">
     <button class="btn pri" id="lbtn">Send sign-in link</button>
   </form>
@@ -142,12 +142,12 @@ dialog::backdrop{background:rgb(10 10 12/.72)}
 </dialog>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
 {
 // ── Settings: paste your Supabase project's values here (Project Settings → API) ──
-const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
-const SUPABASE_ANON_KEY = 'YOUR-ANON-PUBLIC-KEY';
+const SUPABASE_URL = 'https://fkugylrpaujimvorkqzr.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_3qcjUgXTxs6EVaOqlVdToQ_ZSQ97Xcv';
 const BUCKET = 'archive';
 // ────────────────────────────────────────────────────────────────────────────────
 
@@ -284,8 +284,8 @@ try{const s=localStorage.getItem('arch-sort');if(s){sort=s;document.querySelecto
 // ── Sign in ──
 $('lform').addEventListener('submit',async e=>{
   e.preventDefault();$('lbtn').disabled=true;
-  const {error}=await sb.auth.signInWithOtp({email:$('email').value.trim(),options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
-  $('lmsg').textContent=error?(/signups? not allowed|not found/i.test(error.message)?"This email isn't a member yet. Ask the archive owner for an invite.":error.message):'Check your email and open the sign-in link on this device.';
+  const {error}=await sb.auth.signInWithOtp({email:$('email').value.trim(),options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});
+  $('lmsg').textContent=error?(/signups? not allowed/i.test(error.message)?"Sign-ups are turned off for this archive.":/rate|seconds/i.test(error.message)?'Too many sign-in emails right now. Try again in a few minutes.':error.message):'Check your email and open the sign-in link on this device.';
   $('lbtn').disabled=false;
 });
 function show(session){
@@ -293,7 +293,7 @@ function show(session){
   $('login').hidden=!!me;$('app').hidden=!me;
   if(me)load();
 }
-if(!window.supabase||SUPABASE_URL.includes('YOUR-PROJECT')){
+if(!window.supabase||SUPABASE_ANON_KEY.startsWith('YOUR-')){
   $('login').hidden=false;$('lform').querySelector('input').hidden=$('lbtn').hidden=true;
   $('lmsg').textContent=window.supabase?'Setup needed: add your Supabase URL and anon key at the top of the script in index.html.':"Couldn't load the sign-in library. Check your connection.";
 }else{
